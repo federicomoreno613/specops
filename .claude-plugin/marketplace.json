@@ -9,7 +9,7 @@
     {
       "name": "specops",
       "description": "Define tasks with the SpecOps framework: clear stages, validation, context, agent squads and execution mode (workflow/loop/goal), with human review gates and evidence-based promotion.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": {
         "name": "Federico Moreno"
       },

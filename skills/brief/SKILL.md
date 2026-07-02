@@ -10,6 +10,18 @@ Turns a vague task into a SpecOps spec: `state.json` + `brief.md` + `contracts/`
 
 State root: `.specops/` if it exists at the repo root, else `specops/` (same rule as every SpecOps skill).
 
+## Step 0 — Does this task deserve SpecOps? (anti-bureaucracy gate)
+
+Before interviewing, score the task against this checklist (adapted from SDD practice):
+
+1. Is the expected behavior/outcome ambiguous?
+2. Are there ≥2 reasonable designs or approaches?
+3. Does it change an observable contract (API, schema, CLI, UI, a number a stakeholder will see)?
+4. Is the risk above low (data, security, money, external communication)?
+5. Does it need verifiable acceptance criteria?
+
+**Fewer than 2 yes → SpecOps is overkill.** Say so explicitly, recommend doing the task inline (directly, or via a single agent / `/stage`), and STOP — do not write a brief for it. 2+ yes → proceed with the interview. Record the score in the brief's Goal section (one line: "SpecOps justified: N/5 — <which>").
+
 ## Preconditions
 
 1. `mem_search` (engram) for the repo/domain before assuming context.

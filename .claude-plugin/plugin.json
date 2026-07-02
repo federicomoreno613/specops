@@ -1,6 +1,6 @@
 {
   "name": "specops",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "SpecOps: lightweight operating system for working with AI agents. Goal → Stage → Brief → Contract → Work → Evidence → Gate → Promotion.",
   "author": {
     "name": "Federico Moreno"

@@ -45,6 +45,18 @@ Good briefs include:
 
 If the brief is missing validation, agents will optimize for activity instead of outcome.
 
+### When a brief is overkill
+
+SpecOps is friction where mistakes are expensive — not everywhere. Before writing a brief, check:
+
+1. ambiguous behavior/outcome?
+2. ≥2 reasonable designs?
+3. changes an observable contract (API, schema, CLI, UI, a stakeholder-facing number)?
+4. risk above low (data, security, money, external communication)?
+5. needs verifiable acceptance criteria?
+
+Fewer than 2 yes: skip SpecOps and do the task inline. A typo fix, a one-file tweak, or a quick read-only question never needs a brief.
+
 ## 3. Agent Squads
 
 Do not create agents as personalities. Create agents as responsibilities.
