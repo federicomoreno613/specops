@@ -1,4 +1,12 @@
-# Brief — <project> / <stage>
+---
+id: SO-YYYYMMDD-<slug>
+project: <project>
+created: YYYY-MM-DD
+---
+
+# Brief — <project> / <task title>
+
+> Machine state (stage, gate, mode, allowed writes) lives in `state.json` next to this file. This brief is the human-readable spec; do not duplicate live status here.
 
 ## Goal
 
@@ -10,7 +18,7 @@ What should the agent or human read first?
 
 ## Non-Goals
 
-What should not happen in this stage?
+What should not happen in this task?
 
 ## Inputs To Read
 
@@ -22,20 +30,21 @@ What should not happen in this stage?
 
 ## Agent Squad
 
-- research:
-- design:
-- analytics:
-- implementation:
-- harden:
-- reporting:
+Squad per stage, resolved from `~/firstmate/data/squads/<squad>.md` (see `${CLAUDE_PLUGIN_ROOT}/docs/stage-squad-map.md`). If no existing squad fits, compose one with `bosun` — do not improvise a team.
+
+| Stage | Squad | Delivery mode |
+| --- | --- | --- |
+| | | |
 
 ## Contracts
 
-Reference agent contracts here or paste the relevant one.
+One contract per role, in `contracts/<role>.md` (from `${CLAUDE_PLUGIN_ROOT}/templates/agent-contract.md`). Reference them here.
+
+- 
 
 ## Validation
 
-How will we know this stage is done?
+How will we know each stage is done? Concrete commands and expected evidence, per stage (mirrors `state.json.validation`).
 
 ## Expected Output
 
@@ -44,6 +53,29 @@ What artifact should be produced?
 ## Evidence To Return
 
 - 
+
+## Execution Mode
+
+`workflow | loop | goal` — and why (see `${CLAUDE_PLUGIN_ROOT}/docs/execution-modes.md`).
+
+- Mode:
+- Why:
+
+## Stage Notes
+
+One subsection per entry of `stages_plan`, each narrower than the last (method §8: a stage cannot be promoted unless the next stage's notes are narrower). Promotion updates the incoming stage's notes.
+
+### <stage-1>
+
+- Goal:
+- Allowed changes:
+- Validation:
+
+### <stage-2>
+
+- Goal:
+- Allowed changes:
+- Validation:
 
 ## Human Review Gate
 

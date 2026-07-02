@@ -19,6 +19,8 @@ For each active project, define:
 
 ### P0 — <Project>
 
+Path: <absolute repo path — machine-read by specops:tower; required>
+
 Goal:
 
 Stage:
@@ -32,6 +34,8 @@ Squad:
 Next checkpoint:
 
 ### P1 — <Project>
+
+Path: <absolute repo path — machine-read by specops:tower; required>
 
 Goal:
 

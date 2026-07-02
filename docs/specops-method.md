@@ -131,3 +131,55 @@ Move a project to the next stage only when:
 - the next brief is narrower than the previous one.
 
 SpecOps is not bureaucracy. It is friction in the places where mistakes are expensive.
+
+## 9. State Machine
+
+When SpecOps runs as an executable layer (see the Claude Code plugin in this repo), each task carries a `state.json` that makes the method mechanical instead of aspirational.
+
+Per-task layout inside a target repo:
+
+```md
+<repo>/specops/
+  ACTIVE                    # slug of the focused task (one line)
+  kanban.md                 # optional human board, never authoritative
+  <task-slug>/
+    state.json              # machine state — the source of truth
+    brief.md                # human-readable spec (per task, with per-stage notes)
+    contracts/<role>.md     # one contract per squad role
+    evidence/               # test output, diffs, screenshots, logs
+    reviews/<date>-<stage>.md
+```
+
+**State root resolution**: the state directory is `specops/` at the repo root — or `.specops/` if that exists instead (`specops:init` falls back to `.specops/` when the repo already contains an unrelated `specops/` directory). Rule for every skill and agent: use `.specops/` iff it exists, else `specops/`. Same layout and rules in both.
+
+Key `state.json` fields:
+
+- `mode`: `workflow | loop | goal` — how the task executes (see `docs/execution-modes.md`).
+- `stage` + `stages_plan`: current stage and the ordered subset of SpecOps stages this task will pass through.
+- `gates`: per stage, `human` (a person must give a verdict) or `auto` (the gatekeeper agent verifies evidence).
+- `gate`: state of the current stage's gate. Holds exactly one of: `open`, `pending-review`, `rejected`, `closed`.
+- `validation` and `evidence`: objects keyed **by stage** — each stage has its own criteria and its own evidence list. Evidence from a previous stage never satisfies the current one.
+- `enforcement` + `allowed_write`: reserved for hard enforcement via hooks (v2). In v1 the skills leave `enforcement: false` and use `allowed_write` only for the post-run scope check.
+
+Gate transitions (verdicts are edge labels recorded in the review sheet and `history`, never stored in `gate`):
+
+```md
+open → pending-review    # only specops:run, after closing a stage with
+                         # non-empty evidence[stage]
+pending-review → open    # only specops:review, verdict approved or
+                         # approved-with-changes → stage advances in stages_plan
+pending-review → rejected# only specops:review, verdict rejected
+rejected → open          # only specops:brief --amend, with a corrected brief;
+                         # the stage repeats
+any promotion past the LAST stage of stages_plan → closed
+                         # task complete: terminal state, history event
+                         # "completed", ACTIVE cleared, tower entry marked Done
+```
+
+Hard rules, enforced by every skill:
+
+- A stage whose gate is `human` never promotes without an explicit verdict.
+- Empty `evidence[stage]` means no promotion — and no `pending-review` either.
+- Promotion also requires the incoming stage's brief notes to be narrower than the closing stage's (method §8).
+- `history` is append-only; every transition is logged with timestamp and actor.
+

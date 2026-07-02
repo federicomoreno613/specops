@@ -1,0 +1,10 @@
+{
+  "name": "specops",
+  "version": "0.1.0",
+  "description": "SpecOps: lightweight operating system for working with AI agents. Goal → Stage → Brief → Contract → Work → Evidence → Gate → Promotion.",
+  "author": {
+    "name": "Federico Moreno"
+  },
+  "homepage": "https://github.com/federicomoreno613/specops",
+  "license": "MIT"
+}

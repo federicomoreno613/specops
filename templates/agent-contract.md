@@ -1,3 +1,8 @@
+---
+role: <role>
+resolves_to: <path to the real agent, e.g. ~/.claude/agents/tdd-guide.md>
+---
+
 # Agent Contract — <role>
 
 ## Mission
