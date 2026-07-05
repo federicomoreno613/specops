@@ -1,6 +1,6 @@
 # SpecOps Kanban
 
-Use this as a lightweight board for human-agent work.
+> Optional human scratch board — never authoritative and never synced by the skills. Live machine state (stage, gate, mode) lives in each task's `state.json`; on conflict, `state.json` wins.
 
 ## Rules
 

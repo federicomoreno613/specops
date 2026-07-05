@@ -1,0 +1,21 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "specops",
+  "description": "SpecOps: documentation-first project control for AI-assisted work",
+  "owner": {
+    "name": "Federico Moreno"
+  },
+  "plugins": [
+    {
+      "name": "specops",
+      "description": "Define tasks with the SpecOps framework: clear stages, validation, context, agent squads, human-in-the-loop dashboards, Lavish-compatible review surfaces, and evidence-based promotion.",
+      "version": "0.1.2",
+      "author": {
+        "name": "Federico Moreno"
+      },
+      "source": "./",
+      "category": "productivity",
+      "homepage": "https://github.com/federicomoreno613/specops"
+    }
+  ]
+}
