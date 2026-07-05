@@ -1,7 +1,7 @@
 {
   "name": "specops",
-  "version": "0.1.1",
-  "description": "SpecOps: lightweight operating system for working with AI agents. Goal → Stage → Brief → Contract → Work → Evidence → Gate → Promotion.",
+  "version": "0.1.2",
+  "description": "SpecOps: lightweight operating system for human + AI collaborative work. Goal → Stage → HIL Dashboard → Brief → Contract → Work → Evidence → Gate → Promotion.",
   "author": {
     "name": "Federico Moreno"
   },

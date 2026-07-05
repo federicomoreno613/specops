@@ -103,6 +103,29 @@ A good human review gate asks for simple decisions:
 
 The review sheet should be short enough to complete in 5-15 minutes.
 
+### Human-in-the-loop dashboard
+
+A human gate should not appear as a contextless question. Before asking for a verdict, SpecOps should render a HIL dashboard from the task state:
+
+```md
+state.json + brief.md + contracts/ + evidence/ → reviews/<date>-<stage>-hil.html
+```
+
+The dashboard explains:
+
+- what SpecOps is about to do;
+- current stage, gate, and next allowed action;
+- proposed or active stage map;
+- squad/agents by stage;
+- what each agent may read, may write, and must return;
+- how every stage will be evaluated;
+- evidence available and missing;
+- decision cards with recommendation and consequences.
+
+If Lavish is available, open the dashboard with `lavish-axi` so the human can annotate exact elements or submit decision cards. If it is not available, open the local HTML directly and record the human answer in the review sheet.
+
+The HIL dashboard is a view, not the source of truth. `state.json` remains machine truth; `brief.md` remains the human-readable spec; `reviews/*.md` records the verdict.
+
 ## 6. Evidence
 
 SpecOps work should produce evidence.

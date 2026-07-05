@@ -19,6 +19,17 @@ Resolve the state root first: `.specops/` if it exists at the repo root, else `s
 
 Before dispatching, record the baseline: append to history `{event: "dispatched", ref: <git rev-parse HEAD>, branch: <git branch --show-current>}` — the scope check needs it.
 
+Before dispatching any agent or squad, verbalize the execution plan in the chat:
+
+- current stage and gate;
+- squad/agent names that will do the work;
+- each contract's Mission, May Read, May Write, Must Return, Validation, and Stop Conditions;
+- evaluation criteria for this stage;
+- evidence expected before promotion;
+- next human gate, if any.
+
+If any contract, validation criteria, or allowed write scope is missing, stop and send the user to `/specops:brief --amend <slug>`. Agents do the work, but only after the human can see who they are, what they will do, and how their output will be evaluated.
+
 ### workflow (default)
 
 - **Gate-only stage** (`squads[stage]` is `"none"` or absent — e.g. `decision`): dispatch no squad. Compile the decision materials (options, prior-stage evidence, trade-offs, a recommendation) into `<root>/<slug>/evidence/<date>-decision-memo.md` — the one artifact run may author itself — then go to stage close. The gate IS the stage.
@@ -48,7 +59,7 @@ Before dispatching, record the baseline: append to history `{event: "dispatched"
 3. If a stop condition fired during the run → stop everything, `mem_save` (type: blocker), report what fired and what human decision is missing.
 4. **Evidence guard**: if `evidence[stage]` is still empty, the gate stays `open` — report that the stage closed without evidence and must re-run after producing some. Do NOT set `pending-review`, do NOT launch the gatekeeper.
 5. Gate handling:
-   - `gates[stage] == "human"` → set `gate: "pending-review"`, append to history, tell the user to run `/specops:review`.
+   - `gates[stage] == "human"` → set `gate: "pending-review"`, append to history, render `/specops:hil <slug> --review`, then tell the user to run `/specops:review`.
    - `gates[stage] == "auto"` → launch the `specops-gatekeeper` agent; if every `validation[stage]` criterion passes AND the next stage's notes in `brief.md` are present and narrower (method §8) → promote automatically: advance `stage` to the next in `stages_plan`, reset `gate: "open"`, history++, `mem_save` (type: progress). If anything fails → gate stays `open` with caveats reported.
    - **Last stage of `stages_plan`** (auto path): do not advance — set `gate: "closed"`, append history event `completed`, clear `<root>/ACTIVE` if it points to this slug, mark the tower entry Done if registered, `mem_save` (type: milestone).
 6. Update the `updated` timestamp.

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SpecOps HIL — {{task_title}}</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #fffdf8;
+      --surface-2: #f0eee8;
+      --ink: #20201d;
+      --muted: #706d66;
+      --line: #ded9ce;
+      --accent: #9c5a28;
+      --accent-soft: #fff2df;
+      --ok: #2e6b4f;
+      --warn: #a76415;
+      --danger: #9b2f2f;
+      --shadow: 0 22px 54px rgba(36, 31, 22, .10);
+      --radius: 18px;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: radial-gradient(circle at top left, rgba(156,90,40,.10), transparent 34rem), linear-gradient(135deg, #fbfaf6, var(--bg));
+      line-height: 1.45;
+    }
+    .shell { max-width: 1360px; margin: 0 auto; padding: 32px; }
+    header { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; margin-bottom: 22px; }
+    .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+    h1 { margin: 8px 0 10px; font-size: clamp(34px, 4.8vw, 62px); line-height: .95; letter-spacing: -.045em; }
+    .subtitle { max-width: 850px; color: var(--muted); font-size: 18px; }
+    .status-pill { padding: 12px 16px; border: 1px solid #dfc5ab; background: #efe2d4; color: #6c3b17; border-radius: 999px; font-weight: 850; box-shadow: var(--shadow); white-space: nowrap; }
+    .grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; margin-bottom: 20px; }
+    .card { background: rgba(255,253,248,.90); border: 1px solid rgba(222,217,206,.95); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; }
+    .card h2 { margin: 0 0 16px; font-size: 18px; letter-spacing: -.01em; }
+    .summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .summary-item { border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); padding: 13px; min-width: 0; }
+    .summary-item b { display: block; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+    .summary-item span { font-weight: 850; overflow-wrap: anywhere; }
+    .stage-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .stage { border: 1px solid var(--line); border-radius: 15px; padding: 14px 12px; background: #f5f2eb; min-height: 142px; }
+    .stage.done { background: #edf5ef; border-color: #cfe1d5; }
+    .stage.current { background: var(--accent-soft); border-color: #e4b57e; outline: 3px solid rgba(156,90,40,.12); }
+    .stage.blocked { background: #fff1ef; border-color: #dfb6b1; }
+    .stage-title { font-weight: 900; margin-bottom: 8px; }
+    .stage small { display: block; color: var(--muted); margin-bottom: 7px; }
+    .tag { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: white; border-radius: 999px; padding: 4px 8px; font-size: 11px; font-weight: 850; margin: 3px 3px 0 0; }
+    .tag.human { color: #7a3f12; border-color: #deb785; background: #fff7ed; }
+    .tag.auto { color: #315c4e; border-color: #bdd5cd; background: #f0faf6; }
+    .tag.warn { color: #75440d; border-color: #d8b077; background: #fff7e8; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 11px 9px; vertical-align: top; }
+    th { color: var(--muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+    td { overflow-wrap: anywhere; }
+    .ok { color: var(--ok); font-weight: 850; }
+    .missing { color: var(--warn); font-weight: 850; }
+    .danger { color: var(--danger); font-weight: 850; }
+    .decision-list { display: grid; gap: 14px; }
+    .decision { border: 1px solid var(--line); background: #fffaf2; border-radius: 16px; padding: 16px; }
+    .decision-top { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .badge { font-size: 12px; font-weight: 850; color: white; background: var(--accent); border-radius: 999px; padding: 5px 9px; }
+    .decision h3 { margin: 0; font-size: 16px; }
+    .decision p { margin: 8px 0; color: var(--muted); }
+    fieldset { border: 0; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+    label.option { display: flex; gap: 8px; align-items: flex-start; padding: 9px 10px; border: 1px solid var(--line); border-radius: 12px; background: white; cursor: pointer; }
+    textarea { width: 100%; min-height: 80px; border: 1px solid var(--line); border-radius: 12px; padding: 10px; resize: vertical; background: white; color: var(--ink); }
+    button { border: 1px solid var(--line); background: white; border-radius: 999px; padding: 9px 12px; cursor: pointer; font-weight: 800; color: var(--ink); }
+    button.primary { background: var(--ink); color: white; border-color: var(--ink); }
+    button:hover { border-color: #c4a78d; background: #fff6ec; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+    .plain-output { margin-top: 14px; }
+    .plain-output textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 100px; }
+    .note { color: var(--muted); font-size: 13px; }
+    @media (max-width: 980px) { .grid, header { grid-template-columns: 1fr; } .summary { grid-template-columns: 1fr; } .status-pill { justify-self: start; } }
+  </style>
+</head>
+<body data-stage="{{current_stage}}" data-task="{{task_slug}}">
+  <main class="shell">
+    <header>
+      <div>
+        <div class="eyebrow">SpecOps · Human-in-the-loop · {{mode}}</div>
+        <h1>{{task_title}}</h1>
+        <p class="subtitle">{{human_summary}}</p>
+      </div>
+      <div class="status-pill">{{current_stage}} · {{current_gate}}</div>
+    </header>
+
+    <section class="card" aria-labelledby="summary-heading">
+      <h2 id="summary-heading">1 · Resumen humano</h2>
+      <div class="summary">
+        <div class="summary-item"><b>Tarea</b><span>{{task_slug}}</span></div>
+        <div class="summary-item"><b>Etapa actual</b><span>{{current_stage}}</span></div>
+        <div class="summary-item"><b>Gate</b><span>{{current_gate}}</span></div>
+        <div class="summary-item"><b>Decisión</b><span>{{decision_needed}}</span></div>
+        <div class="summary-item"><b>Próximo paso</b><span>{{next_allowed_action}}</span></div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card" aria-labelledby="stage-heading">
+        <h2 id="stage-heading">2 · Mapa de etapas</h2>
+        <div class="stage-map">
+          {{stage_cards}}
+        </div>
+      </div>
+      <aside class="card" aria-labelledby="why-heading">
+        <h2 id="why-heading">3 · Por qué te estoy preguntando</h2>
+        <p>{{why_this_question}}</p>
+        <table>
+          <thead><tr><th>Si elegís</th><th>Pasa esto</th></tr></thead>
+          <tbody>
+            {{consequence_rows}}
+          </tbody>
+        </table>
+      </aside>
+    </section>
+
+    <section class="card" aria-labelledby="squad-heading">
+      <h2 id="squad-heading">4 · Squad y agentes que harán el trabajo</h2>
+      <p class="note">SpecOps no hace el trabajo de producto/código. Lo hacen estos agentes por etapa, bajo contrato.</p>
+      <table>
+        <thead><tr><th>Stage</th><th>Agente / squad</th><th>Mission</th><th>May read</th><th>May write</th><th>Must return</th><th>Evaluated by</th></tr></thead>
+        <tbody>
+          {{squad_rows}}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="grid">
+      <div class="card" aria-labelledby="eval-heading">
+        <h2 id="eval-heading">5 · Cómo evaluamos cada etapa</h2>
+        <table>
+          <thead><tr><th>Stage</th><th>Criterio</th><th>Evidencia esperada</th><th>Estado</th></tr></thead>
+          <tbody>
+            {{evaluation_rows}}
+          </tbody>
+        </table>
+      </div>
+      <aside class="card" aria-labelledby="evidence-heading">
+        <h2 id="evidence-heading">6 · Evidencia disponible / faltante</h2>
+        <table>
+          <thead><tr><th>Criterio</th><th>Evidencia</th><th>Status</th><th>Caveat</th></tr></thead>
+          <tbody>
+            {{evidence_rows}}
+          </tbody>
+        </table>
+      </aside>
+    </section>
+
+    <section class="card" aria-labelledby="decision-heading">
+      <h2 id="decision-heading">7 · Decisiones que realmente necesito</h2>
+      <div class="decision-list">
+        {{decision_cards}}
+      </div>
+      <div class="actions">
+        <button class="primary" type="button" onclick="sendQueued()">Enviar feedback al agente</button>
+        <button type="button" onclick="copyPlainFeedback()">Copiar feedback si no hay Lavish</button>
+        <span class="note" id="queue-status">Elegí opciones y usá “Queue decision” en cada tarjeta.</span>
+      </div>
+      <div class="plain-output">
+        <textarea id="plain-feedback" readonly placeholder="Si Lavish no está disponible, las decisiones aparecerán acá para copiar al chat."></textarea>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const queuedFallback = [];
+
+    function cardPayload(card) {
+      const checked = card.querySelector('input[type="radio"]:checked');
+      const notes = card.querySelector('textarea')?.value.trim() || '';
+      return {
+        id: card.dataset.decisionId || '',
+        question: card.dataset.question || card.querySelector('h3')?.textContent?.trim() || '',
+        answer: checked ? checked.value : '',
+        notes,
+        stage: document.body.dataset.stage || '{{current_stage}}',
+        task: '{{task_slug}}'
+      };
+    }
+
+    function queueDecision(button) {
+      const card = button.closest('[data-decision-card]');
+      if (!card) return;
+      const payload = cardPayload(card);
+      if (!payload.answer) {
+        alert('Elegí una opción antes de queuear la decisión.');
+        return;
+      }
+      const prompt = `SpecOps decision ${payload.id}: ${payload.answer}\nQuestion: ${payload.question}\nNotes: ${payload.notes || '(none)'}`;
+      if (window.lavish && typeof window.lavish.queuePrompt === 'function') {
+        window.lavish.queuePrompt(prompt, {
+          tag: 'specops-decision',
+          text: `${payload.id}: ${payload.answer}`,
+          element: card,
+          data: payload,
+          queueKey: `specops:${payload.task}:${payload.id}`
+        });
+        document.getElementById('queue-status').textContent = `Queued ${payload.id} for Lavish.`;
+      } else {
+        const existing = queuedFallback.findIndex((item) => item.id === payload.id);
+        if (existing >= 0) queuedFallback[existing] = payload;
+        else queuedFallback.push(payload);
+        renderPlainFeedback();
+        document.getElementById('queue-status').textContent = `Queued ${payload.id} locally. Copy feedback if not using Lavish.`;
+      }
+    }
+
+    function sendQueued() {
+      if (window.lavish && typeof window.lavish.sendQueuedPrompts === 'function') {
+        window.lavish.sendQueuedPrompts();
+        return;
+      }
+      copyPlainFeedback();
+    }
+
+    function renderPlainFeedback() {
+      const text = queuedFallback.map((item) => `- ${item.id}: ${item.answer}\n  Question: ${item.question}\n  Notes: ${item.notes || '(none)'}`).join('\n');
+      document.getElementById('plain-feedback').value = text;
+    }
+
+    async function copyPlainFeedback() {
+      renderPlainFeedback();
+      const text = document.getElementById('plain-feedback').value;
+      if (!text) {
+        alert('No hay decisiones queueadas todavía.');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById('queue-status').textContent = 'Feedback copiado al clipboard.';
+      } catch {
+        document.getElementById('queue-status').textContent = 'Copiá manualmente el feedback del textarea.';
+      }
+    }
+  </script>
+</body>
+</html>

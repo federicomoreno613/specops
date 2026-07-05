@@ -28,7 +28,37 @@ Before interviewing, score the task against this checklist (adapted from SDD pra
 2. If no state root exists → run `specops:init` first (invoke it, do not duplicate its logic).
 3. Read `AGENTS.md`, `KB.md` and `MEMORY.md` if present — infer everything obvious from them; interview only what is ambiguous.
 
-## Guided interview (AskUserQuestion, max 2 rounds)
+## Step 1 — Context reconstruction before questions
+
+Before interviewing, show a short context card:
+
+```md
+What I inferred:
+- goal / non-goal:
+- likely current stage:
+- likely stages_plan:
+- likely squad/agents:
+- likely validation/evidence:
+- unknowns that change the next action:
+```
+
+Then show a proposed stage map and squad map. The user should understand why each question matters before being asked to answer it.
+
+Every question must be a decision card:
+
+```md
+Decision ID:
+Question:
+What I inferred:
+Why it matters:
+Recommendation:
+Options:
+Consequence of each option:
+```
+
+Only ask questions that change the brief, stage map, squad, gates, validation, allowed writes, or next action.
+
+## Guided interview (decision cards, max 2 rounds)
 
 Cover the 5 axes. Do NOT proceed with empty fields — a brief without validation makes agents optimize for activity instead of outcome.
 
@@ -39,6 +69,8 @@ Cover the 5 axes. Do NOT proceed with empty fields — a brief without validatio
 5. **Agents**: map each stage to a squad via `stage-squad-map.md`. Squad specs live in `~/firstmate/data/squads/`. If none fits, compose one with `bosun` — never improvise a team.
 6. **Execution mode**: apply the heuristic in `${CLAUDE_PLUGIN_ROOT}/docs/execution-modes.md` (`workflow | loop | goal`), state the reasoning in one line, confirm with the user.
 
+After agreement, verbalize the complete plan before writing files: stages, gates, squad/agents, what each agent will return, and how each stage will be evaluated.
+
 ## Write
 
 - Create `<root>/<slug>/` with:
@@ -48,6 +80,7 @@ Cover the 5 axes. Do NOT proceed with empty fields — a brief without validatio
 - Slug format: `SO-YYYYMMDD-<kebab-slug>`.
 - Update `<root>/ACTIVE`: if it currently points to another task whose gate is `pending-review` or `rejected`, warn the user before switching focus — the old task stays discoverable by `specops:tower`, but ACTIVE is what `run`/`review` default to.
 - If `mode: goal` → register the project in `~/.specops/tower.md` (create it from `${CLAUDE_PLUGIN_ROOT}/templates/control-tower.md` if missing) with Path (absolute), Goal, Stage, Validation, Brief, Squad, Next checkpoint, and add a line to the repo's `MEMORY.md`.
+- Render a first HIL dashboard with `/specops:hil <slug> --brief` so the human can visually inspect the stage map, squad/agents, evaluation plan, and next allowed action before `/specops:run`.
 - `mem_save` (type: decision): task defined — goal, mode, gates agreed, slug.
 
 ## --amend <slug>
@@ -59,7 +92,7 @@ Reopen an existing task to correct or widen any spec field: `validation`, `gates
 
 ## Close
 
-Show a ≤10-line summary (goal, stages+gates, validation, squad, mode) and the suggested next action (`/specops:run`).
+Show a ≤10-line summary (goal, stages+gates, validation, squad/agents, mode, HIL dashboard path) and the suggested next action (`/specops:run`).
 
 ## Must not
 

@@ -8,8 +8,8 @@
   "plugins": [
     {
       "name": "specops",
-      "description": "Define tasks with the SpecOps framework: clear stages, validation, context, agent squads and execution mode (workflow/loop/goal), with human review gates and evidence-based promotion.",
-      "version": "0.1.1",
+      "description": "Define tasks with the SpecOps framework: clear stages, validation, context, agent squads, human-in-the-loop dashboards, Lavish-compatible review surfaces, and evidence-based promotion.",
+      "version": "0.1.2",
       "author": {
         "name": "Federico Moreno"
       },
