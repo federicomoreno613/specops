@@ -1,135 +1,113 @@
 # SpecOps
 
-SpecOps is a lightweight operating system for working with AI agents without losing control of the work.
+SpecOps turns an ambiguous goal into **one nested knowledge graph** you and your AI agents share, then builds it one isolated, verifiable piece at a time — with humans keeping only the decisions that matter.
 
-It turns vague tasks into:
+It is a single bundle of linked Markdown, in three nested layers:
 
-- clear goals;
-- stage-specific briefs;
-- human review gates;
-- agent contracts;
-- validation evidence;
-- small executable checkpoints.
-
-The point is simple: agents should not just "do work". They should work from a spec, return evidence, and wait at the right gates.
-
-## Why This Exists
-
-AI coding and research agents make it easy to move fast in the wrong direction. SpecOps adds a thin layer of structure before execution:
-
-```md
-Goal
-+ Stage
-+ Validation
-+ Brief
-+ Agent contracts
-+ Human-in-the-loop gate
-+ Evidence
+```text
+repo/.specops/
+├── index.md          # bundle portada: what this is, one link into each layer
+├── log.md            # meaningful decisions & pivots (newest first)
+│
+├── domain/           # layer 1 — WHAT WE KNOW        (specops:kb)
+│   └── <concept>.md  #   one concept per real part of the system
+│
+├── objective/        # layer 2 — WHAT WE WANT        (specops:objetivo)
+│   ├── O-001.md      #   the objective (lives inside the KB)
+│   └── features/     #   the pieces the objective implies
+│       └── F-<slug>.md
+│
+└── plan/             # layer 3 — HOW WE BUILD IT      (specops:plan)
+    ├── roadmap.md    #   dependency order + edge map
+    └── contracts/    #   one contract per feature — executable in isolation
+        └── C-<slug>.md
 ```
 
-Use it when a project has too many open loops, unclear validation, or multiple agents/tools involved.
+The objective is a *crypt inside the crypt*: it lives inside the KB and links back to the domain concepts that make it real. Every file is an [OKF](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)-style concept with `type` frontmatter and plain-markdown cross-links, so a broken link or a half-written feature never invalidates the bundle.
 
-## Core Idea
+## Why this exists
 
-Every meaningful project should answer:
+AI agents move fast and lose the plot: they forget why the project exists, quietly change how success is measured, and scatter state across plans, briefs, dashboards, and chats. SpecOps keeps one navigable graph:
 
-```md
-Project:
-Stage:
-Goal:
-Validation:
-Brief:
-Agent squad:
-Contracts:
-Human review:
-Next checkpoint:
-Stop conditions:
+```text
+ambiguous intention
+  → domain knowledge (what we know)
+  → objective + features (what we want)
+  → contract per feature (how we build it)
+  → isolated execution + fit validation
+  → evidence
+  → human or automatic decision
+  → next piece or explicit pivot
 ```
 
-If those fields are unclear, the next step is not implementation. The next step is a better spec.
+## The three layers
 
-## Repo Contents
+### 1. `specops:kb` — build the knowledge base
 
-- `docs/specops-method.md` — the method.
-- `docs/execution-modes.md` — workflow vs loop vs goal heuristic.
-- `docs/stage-squad-map.md` — default stage → squad mapping.
-- `templates/control-tower.md` — portfolio/project dashboard.
-- `templates/brief.md` — one-stage work brief.
-- `templates/agent-contract.md` — contract for a single agent.
-- `templates/human-review.md` — human-in-the-loop approval sheet.
-- `templates/kanban.md` — simple Markdown board.
-- `templates/state.json.template` — per-task state machine.
-- `skills/` + `agents/` — the Claude Code plugin (see below).
-- `examples/minimal-commercial-system.md` — sanitized example of turning a website into a small commercial system.
+Reads your code and guides you with questions to document **what already exists**, one concept file per coherent piece of the domain (e.g. `matching`, `embeddings`, `handshake`). It never invents behavior — unknowns are recorded as open questions. This is how you *engross* a repo's knowledge before deciding anything.
 
-## Executable: Claude Code Plugin
+### 2. `specops:objetivo` — define the objective, write the features
 
-This repo is also an installable Claude Code plugin that makes the method mechanical:
+Refines the objective iteratively, and **as it sharpens, writes the features** it implies as verifiable concepts (`given → then`). Each feature is labeled honestly — `exists | partial | missing` — from the KB, and linked to the domain concepts that sustain it. The objective owns its feature list; it lives inside the KB.
+
+### 3. `specops:plan` — contract each feature as a microservice
+
+Turns each feature into one **contract**: what it may read, the minimal set it may write, what is frozen, a reproducible **fit-validation** command, and the **edges** it shares with neighbor features. The roadmap orders contracts by dependency and holds the edge map. Every contract is executable and validated **in isolation** — you build and prove one piece without the others, and the edge map checks that the pieces fit.
+
+## Human-in-the-loop
+
+A human is required only when the next action changes:
+
+1. the objective;
+2. the evaluation protocol (evaluator, target, holdout, fit-validation);
+3. write/risk authority (external, production, destructive, sensitive, costly);
+4. a declared result verdict (`accept`, `revise`, `reject`, `pivot`, `park/stop`);
+5. project priority.
+
+Reversible reads, tests, and edits inside a contract's declared Output boundary proceed without repeated approval. At most one human decision is surfaced at a time in `index.md`.
+
+## Objectives can change
+
+A pivot never erases history: it stops the current objective, shows old vs. new with the evidence, requires an explicit human decision, appends the reason to `log.md`, adds a new `objective/O-00N.md` (`status: active`), marks the prior one `superseded`, and re-points the index. Git records *what* changed; the log records *why*.
+
+## Verification
+
+The read-only `specops-gatekeeper` agent independently verifies a contract before a human verdict or an `auto` promotion: it re-runs the fit-validation command, checks writes stayed inside the contract's Output, checks the Frozen surface was untouched, and checks that neighbor contracts still agree on every shared edge. No evidence means `missing`, never "probably pass".
+
+## Claude Code plugin
 
 ```bash
 claude plugin marketplace add federicomoreno613/specops   # or a local path
 claude plugin install specops@specops
 ```
 
-Skills: `/specops:init` (onboard a repo), `/specops:brief` (define the task: stages, validation, context, squad, execution mode), `/specops:hil` (render the human-in-the-loop dashboard: stage map, squad/agents, evidence, decisions, next action), `/specops:run` (dispatch the stage with contracts injected), `/specops:review` (human gate), `/specops:tower` (multi-project status). A read-only `specops-gatekeeper` agent verifies evidence before any promotion.
+Skills:
 
-Per-task state lives in each target repo under `specops/<task-slug>/` (`state.json`, `brief.md`, `contracts/`, `evidence/`, `reviews/`) — or `.specops/` when the repo already has an unrelated `specops/` directory. The multi-project control tower lives in `~/.specops/tower.md` — personal state never enters this repo.
+- `/specops:kb` — build/extend the knowledge base (layer 1);
+- `/specops:objetivo` — define the objective and write its features (layer 2);
+- `/specops:plan` — contract and sequence the features (layer 3);
+- `specops-gatekeeper` — read-only contract verifier.
 
-### Requirements
+## Minimal workflow
 
-The plugin is self-contained for the core loop (brief → run → review → promote). Some steps integrate with optional tooling and degrade gracefully when it is absent:
+1. `/specops:kb` — document the domain from the code.
+2. `/specops:objetivo <goal>` — refine the objective; it writes the features.
+3. `/specops:plan` — contract each feature; get the roadmap + edge map.
+4. Execute one contract (main agent or its assigned role), writing only its Output paths.
+5. Collect evidence under `plan/contracts/evidence/<C-id>/`; verify with `specops-gatekeeper`.
+6. At a `human` gate, decide `accept | revise | reject | pivot | park`; update index/log; move to the next contract.
 
-- **engram plugin** (persistent memory): `mem_save`/`mem_search` steps are skipped if not installed.
-- **`/project-init` and `/stage` commands** (repo knowledge layer + stage driver): without them, `specops:init` skips the knowledge bootstrap and `specops:run` dispatches squads directly via the Workflow tool instead of delegating to `/stage`.
-- **`/loop` skill**: only needed for `mode: loop` tasks.
-- **firstmate squad specs** (`~/firstmate/data/squads/`) and the **bosun** agent: without them, describe the squad roles inline in the task's `contracts/` (one contract per role is still mandatory).
-- **Lavish Editor** (`lavish-axi`): optional HIL viewer for `/specops:hil` dashboards. Without it, SpecOps still writes local HTML and Markdown review files; the human can answer in chat.
+## Design lineage
 
-## The Operating Rule
+- Knowledge model: [Open Knowledge Format (OKF)](https://github.com/GoogleCloudPlatform/knowledge-catalog) — portable, git-native, `type`-tagged concept files with graceful degradation.
+- Role contracts & multi-agent execution: inspired by [multi-sdd-team](https://github.com/ram4-dev/multi-sdd-team) — constrained per-agent permissions and an explore → plan → implement → verify flow.
 
-For each active project, define:
+## Repository contents
 
-- `Goal`: what outcome matters now.
-- `Stage`: research, spec, validation, build, report, cleanup, or decision.
-- `Validation`: how we know the stage is done.
-- `Brief`: what an agent or human should receive before acting.
-- `Squad`: which agent roles fit.
-- `Next checkpoint`: the next small, checkable output.
-
-## Human-In-The-Loop
-
-SpecOps assumes humans should not review giant documents. Humans should review small decision sheets:
-
-- approve / change / remove / sensitive;
-- choose one option;
-- mark what is blocked;
-- define what evidence would change the decision.
-
-The agent can produce the long analysis. The human validates the few decisions that matter.
-
-In v0.2, human review also has a visual dashboard. `/specops:hil` turns `state.json`, `brief.md`, `contracts/`, and `evidence/` into a local HTML surface that explains:
-
-- current stage and gate;
-- proposed stage map;
-- which squad/agents will do the work;
-- what each agent may read, may write, and must return;
-- how each stage will be evaluated;
-- what evidence is available or missing;
-- which human decision is needed now;
-- what happens after `approved`, `approved-with-changes`, `needs-evidence`, or `rejected`.
-
-If [`lavish-axi`](https://github.com/kunchenguid/lavish-axi) is available, the dashboard can be opened as an interactive review surface: the human can annotate exact elements, choose decision cards, and send structured feedback back to the agent. Lavish is optional; the HTML remains a local file and SpecOps state remains the source of truth.
-
-## Minimal Workflow
-
-1. Create or update a control tower.
-2. Pick one active project.
-3. Write a brief for the current stage.
-4. Render the HIL dashboard so the human understands stage, squad, evaluation, and decision.
-5. Define the human review gate.
-6. Let agents work only inside their contracts.
-7. Validate evidence before moving stages.
-8. Promote only what passed.
+- `skills/{kb,objetivo,plan}/SKILL.md` — the three layers.
+- `agents/gatekeeper.md` — read-only contract verifier.
+- `templates/` — `kb-index.md`, `kb-concept.md`, `kb-objective.md`, `kb-feature.md`, `plan-roadmap.md`, `plan-contract.md`, `project-log.md`.
+- `docs/` — method notes.
 
 ## License
 

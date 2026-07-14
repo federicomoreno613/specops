@@ -1,15 +1,15 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "specops",
-  "description": "SpecOps: documentation-first project control for AI-assisted work",
+  "description": "SpecOps: one nested knowledge graph (KB -> objective -> plan) with contract-per-feature execution and evidence-driven human decisions",
   "owner": {
     "name": "Federico Moreno"
   },
   "plugins": [
     {
       "name": "specops",
-      "description": "Define tasks with the SpecOps framework: clear stages, validation, context, agent squads, human-in-the-loop dashboards, Lavish-compatible review surfaces, and evidence-based promotion.",
-      "version": "0.1.2",
+      "description": "Build one nested knowledge graph: document the domain (kb), define the objective and its features (objetivo), contract each feature as an isolated microservice (plan), then execute with evidence and human decisions only for objective, protocol, risk, result, or priority.",
+      "version": "0.4.0",
       "author": {
         "name": "Federico Moreno"
       },

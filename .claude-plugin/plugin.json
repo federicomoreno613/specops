@@ -1,7 +1,7 @@
 {
   "name": "specops",
-  "version": "0.1.2",
-  "description": "SpecOps: lightweight operating system for human + AI collaborative work. Goal → Stage → HIL Dashboard → Brief → Contract → Work → Evidence → Gate → Promotion.",
+  "version": "0.4.0",
+  "description": "SpecOps: one nested knowledge graph (KB -> objective -> plan). Document the domain, define the objective and its features, contract each feature as an isolated microservice, and execute with evidence and meaningful human decisions.",
   "author": {
     "name": "Federico Moreno"
   },

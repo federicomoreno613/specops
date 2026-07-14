@@ -1,220 +1,116 @@
 # SpecOps Method
 
-SpecOps is documentation-first project control for AI-assisted work.
+SpecOps is a small, agent-agnostic method that turns an ambiguous goal into **one
+nested knowledge graph** you and your AI agents share, then builds it one isolated,
+verifiable piece at a time — humans keeping only the decisions that matter.
 
-It is intentionally small. The method should fit in a few Markdown files and be usable with any coding agent, research agent, or human collaborator.
+The whole project lives in a single [OKF](https://github.com/GoogleCloudPlatform/knowledge-catalog)-style
+bundle of linked Markdown, in three nested layers.
 
-## 1. Stages
+## 1. One bundle, three nested layers
 
-A project should always have a current stage.
-
-Common stages:
-
-- `research`: collect context and options.
-- `spec`: define what should exist.
-- `validation`: test whether an idea is true or useful.
-- `build`: implement approved work.
-- `report`: explain status, evidence, and caveats.
-- `cleanup`: organize files, docs, or state.
-- `decision`: choose between options.
-
-The stage matters because each stage has different acceptable outputs.
-
-Example:
-
-```md
-Stage: validation
-Allowed output: test cases, evidence matrix, pass/fail notes
-Not allowed: production refactor
+```text
+.specops/
+├── index.md          # bundle portada (no frontmatter) — one link into each layer
+├── log.md            # meaningful decisions & pivots, newest first
+├── domain/           # layer 1 — what we know      (specops:kb)
+│   └── <concept>.md
+├── objective/        # layer 2 — what we want       (specops:objetivo)
+│   ├── O-001.md
+│   └── features/F-<slug>.md
+└── plan/             # layer 3 — how we build it     (specops:plan)
+    ├── roadmap.md
+    └── contracts/C-<slug>.md
 ```
 
-## 2. Briefs
+The objective is a *crypt inside the crypt*: it lives inside the KB and links back
+to the domain concepts that make it real. Every file (except `index.md`) has YAML
+frontmatter with a non-empty `type`; links are plain markdown. A broken link or a
+half-written feature never invalidates the bundle (OKF graceful degradation).
 
-A brief is the unit of work.
+Source code, data, and tests stay in their real repo paths and are linked, never copied.
 
-Good briefs include:
+## 2. Layer 1 — knowledge before opinion (`specops:kb`)
 
-- goal;
-- source of truth;
-- non-goals;
-- inputs to read;
-- files or systems allowed;
-- expected output;
-- validation;
-- stop conditions.
+Read the code and guide the user with questions to document **what already exists**,
+one concept per coherent domain piece (`matching`, `embeddings`, `handshake`).
+Never invent behavior — intended-but-unbuilt goes under `# Open questions`. Each
+concept has an `anchor:` file and lists its full file set under `# Files`.
 
-If the brief is missing validation, agents will optimize for activity instead of outcome.
+## 3. Layer 2 — objective writes the features (`specops:objetivo`)
 
-### When a brief is overkill
+Refine the objective iteratively; as it sharpens it **writes the features** it
+implies, each a verifiable concept in `given → then` shape with an honest status:
 
-SpecOps is friction where mistakes are expensive — not everywhere. Before writing a brief, check:
+- `exists` — built and verifiable;
+- `partial` — present but incomplete or stubbed (a demo shortcut still standing in ⇒ partial);
+- `missing` — not built.
 
-1. ambiguous behavior/outcome?
-2. ≥2 reasonable designs?
-3. changes an observable contract (API, schema, CLI, UI, a stakeholder-facing number)?
-4. risk above low (data, security, money, external communication)?
-5. needs verifiable acceptance criteria?
+Each feature links to the domain concepts that sustain it and declares its `Edges`
+(what it consumes from / emits to neighbor features). The objective owns its feature list.
 
-Fewer than 2 yes: skip SpecOps and do the task inline. A typo fix, a one-file tweak, or a quick read-only question never needs a brief.
+## 4. Layer 3 — a graph of contracts (`specops:plan`)
 
-## 3. Agent Squads
+Each feature becomes one contract — the execution handoff, no separate brief.
+Two kinds:
 
-Do not create agents as personalities. Create agents as responsibilities.
+- `kind: build` (feature `missing`/`partial`) — Output is the minimal set of code
+  paths it may write, plus a test;
+- `kind: verify` (feature `exists`) — Output is only a new test/evidence file; the
+  product code is Frozen. The point is to prove the claim holds.
 
-Useful roles:
+A contract states: Input (may read), Output (may write — nothing else), Frozen
+(must not touch), Fit validation (a reproducible command with PASS/FAIL + guardrails),
+Edges (named identically on both sides), agent, and gate. The roadmap orders
+contracts by dependency and holds the edge map. Each contract is executable and
+validated **in isolation** — a microservice — and the edge map checks the pieces fit.
 
-- `research`: gather context and options.
-- `design`: shape the experience, workflow, or decision surface.
-- `analytics`: define metrics, tests, and evidence.
-- `implementation`: make scoped code or content changes.
-- `harden`: check reliability, edge cases, and safety.
-- `reporting`: turn evidence into a clear narrative.
+## 5. Human-in-the-loop
 
-Each agent should have a contract.
+The human controls five authorities:
 
-## 4. Agent Contracts
+1. objective;
+2. evaluation / fit-validation protocol;
+3. scope / risk authority;
+4. declared contract result;
+5. portfolio priority.
 
-An agent contract should say:
+Within those approved boundaries, agents inspect, test, edit reversibly inside a
+contract's Output, and collect evidence without repeated approval. Surface at most
+one active decision at a time, with options and consequences. Silence is not approval.
 
-```md
-Mission:
-May read:
-May write:
-Must not:
-Must return:
-Validation:
-Stop conditions:
-```
+## 6. Objective pivots
 
-This prevents an agent from turning a research task into a refactor, or a validation task into a deploy.
+Objectives may change; history may not be erased. A pivot stops the current
+objective, shows old vs. new with the evidence, requires explicit human approval,
+appends to `log.md`, adds a new `objective/O-00N.md` (`status: active`), marks the
+prior one `superseded`, and re-points `index.md`.
 
-## 5. Human Review Gates
+## 7. Evidence and verification
 
-Humans should review decisions, not dig through every intermediate artifact.
+Evidence is exact: file paths, commands and their results, screenshots, datasets,
+or reproducible human procedures. A summary is not evidence.
 
-A good human review gate asks for simple decisions:
+Before a `human` verdict or an `auto` promotion, the read-only `specops-gatekeeper`
+re-runs the contract's fit-validation command, checks writes stayed inside Output,
+checks the Frozen surface was untouched, and checks neighbor contracts still agree
+on every edge. No evidence means `missing`, never "probably pass".
 
-- approved;
-- approved with changes;
-- rejected;
-- sensitive;
-- unclear;
-- needs evidence.
+## 8. Stop conditions
 
-The review sheet should be short enough to complete in 5-15 minutes.
+Stop and return control when the objective or evaluator must change; when work
+exceeds a contract's Output or authority; when external, production, destructive,
+sensitive, or costly action appears; when evidence cannot be compared to baseline;
+or when the project's purpose is no longer served by the current contract.
 
-### Human-in-the-loop dashboard
+The method succeeds when a human can reopen `index.md`, understand what the project
+is for and why, follow one link into the current layer, and make or delegate the
+next decision without reconstructing prior chats.
 
-A human gate should not appear as a contextless question. Before asking for a verdict, SpecOps should render a HIL dashboard from the task state:
+## Design lineage
 
-```md
-state.json + brief.md + contracts/ + evidence/ → reviews/<date>-<stage>-hil.html
-```
-
-The dashboard explains:
-
-- what SpecOps is about to do;
-- current stage, gate, and next allowed action;
-- proposed or active stage map;
-- squad/agents by stage;
-- what each agent may read, may write, and must return;
-- how every stage will be evaluated;
-- evidence available and missing;
-- decision cards with recommendation and consequences.
-
-If Lavish is available, open the dashboard with `lavish-axi` so the human can annotate exact elements or submit decision cards. If it is not available, open the local HTML directly and record the human answer in the review sheet.
-
-The HIL dashboard is a view, not the source of truth. `state.json` remains machine truth; `brief.md` remains the human-readable spec; `reviews/*.md` records the verdict.
-
-## 6. Evidence
-
-SpecOps work should produce evidence.
-
-Depending on the stage, evidence can be:
-
-- screenshots;
-- command output;
-- test results;
-- before/after examples;
-- user journey scripts;
-- pass/fail matrices;
-- decision logs;
-- caveats and unresolved risks.
-
-No evidence means no stage promotion.
-
-## 7. Stop Conditions
-
-Every brief should say when to stop.
-
-Examples:
-
-- "Stop if production secrets are needed."
-- "Stop if the work requires changing global architecture."
-- "Stop if the evidence contradicts the hypothesis."
-- "Stop if the task needs a decision from the project owner."
-
-Stop conditions are not failure. They are control points.
-
-## 8. Promotion Rule
-
-Move a project to the next stage only when:
-
-- the current stage has a clear artifact;
-- validation passed or caveats are explicit;
-- the human gate is closed when required;
-- the next brief is narrower than the previous one.
-
-SpecOps is not bureaucracy. It is friction in the places where mistakes are expensive.
-
-## 9. State Machine
-
-When SpecOps runs as an executable layer (see the Claude Code plugin in this repo), each task carries a `state.json` that makes the method mechanical instead of aspirational.
-
-Per-task layout inside a target repo:
-
-```md
-<repo>/specops/
-  ACTIVE                    # slug of the focused task (one line)
-  kanban.md                 # optional human board, never authoritative
-  <task-slug>/
-    state.json              # machine state — the source of truth
-    brief.md                # human-readable spec (per task, with per-stage notes)
-    contracts/<role>.md     # one contract per squad role
-    evidence/               # test output, diffs, screenshots, logs
-    reviews/<date>-<stage>.md
-```
-
-**State root resolution**: the state directory is `specops/` at the repo root — or `.specops/` if that exists instead (`specops:init` falls back to `.specops/` when the repo already contains an unrelated `specops/` directory). Rule for every skill and agent: use `.specops/` iff it exists, else `specops/`. Same layout and rules in both.
-
-Key `state.json` fields:
-
-- `mode`: `workflow | loop | goal` — how the task executes (see `docs/execution-modes.md`).
-- `stage` + `stages_plan`: current stage and the ordered subset of SpecOps stages this task will pass through.
-- `gates`: per stage, `human` (a person must give a verdict) or `auto` (the gatekeeper agent verifies evidence).
-- `gate`: state of the current stage's gate. Holds exactly one of: `open`, `pending-review`, `rejected`, `closed`.
-- `validation` and `evidence`: objects keyed **by stage** — each stage has its own criteria and its own evidence list. Evidence from a previous stage never satisfies the current one.
-- `enforcement` + `allowed_write`: reserved for hard enforcement via hooks (v2). In v1 the skills leave `enforcement: false` and use `allowed_write` only for the post-run scope check.
-
-Gate transitions (verdicts are edge labels recorded in the review sheet and `history`, never stored in `gate`):
-
-```md
-open → pending-review    # only specops:run, after closing a stage with
-                         # non-empty evidence[stage]
-pending-review → open    # only specops:review, verdict approved or
-                         # approved-with-changes → stage advances in stages_plan
-pending-review → rejected# only specops:review, verdict rejected
-rejected → open          # only specops:brief --amend, with a corrected brief;
-                         # the stage repeats
-any promotion past the LAST stage of stages_plan → closed
-                         # task complete: terminal state, history event
-                         # "completed", ACTIVE cleared, tower entry marked Done
-```
-
-Hard rules, enforced by every skill:
-
-- A stage whose gate is `human` never promotes without an explicit verdict.
-- Empty `evidence[stage]` means no promotion — and no `pending-review` either.
-- Promotion also requires the incoming stage's brief notes to be narrower than the closing stage's (method §8).
-- `history` is append-only; every transition is logged with timestamp and actor.
-
+- Knowledge model — [Open Knowledge Format (OKF)](https://github.com/GoogleCloudPlatform/knowledge-catalog):
+  portable, git-native, `type`-tagged concept files with graceful degradation.
+- Role contracts & multi-agent execution — inspired by
+  [multi-sdd-team](https://github.com/ram4-dev/multi-sdd-team): constrained
+  per-agent permissions and an explore → plan → implement → verify flow.
